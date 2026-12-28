@@ -60,7 +60,7 @@ $$(".ticker div").forEach((el, i) => {
 // Videos: animations until real footage is listed in results.js
 const animations = [
   ["meet", "Meet Nova"], ["apply", "Place it and press"], ["night", "Leave it on"], ["peel", "Peel gently"],
-].map(([file, title]) => ({ video: `videos/${file}.mp4`, poster: `videos/${file}.jpg`, title }));
+].map(([file, title]) => ({ video: `videos/${file}.mp4`, poster: `videos/${file}.webp`, title }));
 const real = window.REAL_RESULTS || [];
 if (real.length) {
   $("#resultsEyebrow").textContent = "Real people, unedited";
@@ -70,14 +70,19 @@ if (real.length) {
 }
 const player = $("#player"), big = player.querySelector("video");
 const inView = new IntersectionObserver((entries) => {
-  for (const e of entries) e.isIntersecting && !calm && !player.open ? e.target.play().catch(() => {}) : e.target.pause();
+  for (const { target: v, isIntersecting } of entries) {
+    if (isIntersecting && !calm && !player.open) {
+      if (!v.src) v.src = v.dataset.src;
+      v.play().catch(() => {});
+    } else v.pause();
+  }
 }, { threshold: 0.4 });
 for (const item of real.length ? real : animations) {
   const clip = document.createElement("button");
   clip.type = "button";
   clip.className = "clip reveal";
   clip.setAttribute("aria-label", "Play video: " + item.title);
-  clip.innerHTML = `<video src="${item.video}" poster="${item.poster || ""}" muted loop playsinline preload="metadata"></video>
+  clip.innerHTML = `<video data-src="${item.video}" data-poster="${item.poster || ""}" muted loop playsinline preload="none"></video>
     ${item.caption ? `<span class="real"><b>${item.title}</b><small>${item.caption}</small></span>` : ""}
     <span class="expand" aria-hidden="true">&#9654;</span>`;
   clip.addEventListener("click", () => {
@@ -89,6 +94,11 @@ for (const item of real.length ? real : animations) {
   $("#reel").append(clip);
   inView.observe(clip.querySelector("video"));
 }
+new IntersectionObserver(([e], observer) => {
+  if (!e.isIntersecting) return;
+  $$(".clip video").forEach((v) => (v.poster = v.dataset.poster));
+  observer.disconnect();
+}, { rootMargin: "250px" }).observe($("#reel"));
 player.querySelector("button").addEventListener("click", () => player.close());
 player.addEventListener("click", (e) => e.target === player && player.close());
 player.addEventListener("close", () => {
@@ -104,7 +114,7 @@ if (hero) {
   const el = document.createElement("article");
   el.className = "featured reveal";
   el.innerHTML = `
-    <div class="shot"><span class="ring"></span><img src="${hero.image}" alt="${hero.name} pack"></div>
+    <div class="shot"><span class="ring"></span><img src="${hero.image}" alt="${hero.name} pack" width="640" height="960" loading="lazy"></div>
     <div class="buybox">
       <p class="eyebrow">${hero.tag}</p>
       <h3>${hero.name}</h3>
@@ -131,7 +141,7 @@ for (const p of window.PRODUCTS.filter((p) => p !== hero)) {
   const card = document.createElement("article");
   card.className = "product reveal";
   card.innerHTML = `
-    <div class="shot">${p.image ? `<img src="${p.image}" alt="${p.name} pack">` : `<span class="mystery">?</span>`}</div>
+    <div class="shot">${p.image ? `<img src="${p.image}" alt="${p.name} pack" loading="lazy">` : `<span class="mystery">?</span>`}</div>
     <div>
       <p class="eyebrow">${p.tag}</p>
       <h3>${p.name}${p.price ? " · " + p.price : ""}</h3>
@@ -143,10 +153,10 @@ for (const p of window.PRODUCTS.filter((p) => p !== hero)) {
   $("#products").append(card);
 }
 
-// Reviews: only what is listed in reviews.js. Samples are a local design preview.
-function quote(r, sample) {
+// Reviews: only what is listed in reviews.js. Until then, the slider shows product facts.
+function quote(r) {
   const el = document.createElement("figure");
-  el.className = "quote reveal" + (sample ? " sample in" : "");
+  el.className = "quote";
   const n = Math.min(5, Math.max(1, Math.round(r.stars)));
   el.innerHTML = `<div class="stars5" aria-label="${n} out of 5 stars">${"★".repeat(n)}<span>${"★".repeat(5 - n)}</span></div><blockquote></blockquote><figcaption><b></b><small></small></figcaption>`;
   el.querySelector("blockquote").textContent = r.text;
@@ -155,26 +165,44 @@ function quote(r, sample) {
   return el;
 }
 const reviews = window.REVIEWS || [];
-$("#quotes").append(...reviews.map((r) => quote(r)));
-if (reviews.length) $("#formTitle").textContent = "Add your review";
-else if (location.protocol === "file:") {
-  const preview = $("#preview");
-  preview.hidden = false;
-  preview.addEventListener("click", () => {
-    const samples = [
-      { stars: 5, text: "Sample text. A customer's words about how the patch felt overnight will appear here." },
-      { stars: 4, text: "Sample text. A shorter note about the edges or how well it stayed on." },
-      { stars: 5, text: "Sample text. A comment about waking up, peeling the patch off and what they noticed." },
-    ];
-    $("#quotes").append(...samples.map((r) => quote({ ...r, name: "Customer name", date: "Sample, not a real review" }, true)));
-    preview.hidden = true;
-  });
+if (reviews.length) {
+  $("#reviewsEyebrow").textContent = "Reviews";
+  $("#reviewsTitle").innerHTML = 'What people <span class="grad">wake up saying.</span>';
+  $$(".reviewsLink").forEach((a) => (a.textContent = "Reviews"));
+  $("#quotes").append(...reviews.map(quote));
+} else {
+  $("#quotes").innerHTML = [
+    ["10<small>PM</small>", "Patch on", "Clean and dry the area, then press one patch onto the blemish.", "var(--lav)"],
+    ["Zzz", "Stays put", "Ultra-thin beveled edges and a waterproof film, made for a full night’s sleep.", "#5b8cff"],
+    ["6<small>AM</small>", "Peel gently", "The centre can turn white where the patch has absorbed excess fluid.", "#ffb27a"],
+    ["12<small>mm</small>", "Small dot", "A breathable PU film over medical-grade hydrocolloid.", "var(--teal)"],
+    ["30", "In every pack", "Use one patch at a time and discard it after use.", "#ff7da0"],
+    ["&#9825;", "Cruelty free", "Vegan and non-drying. Suitable for most skin types.", "#8fe3a8"],
+  ].map(([big, title, text, tone]) => `<article class="quote fact" style="--tone:${tone}"><p class="num">${big}</p><h3>${title}</h3><p>${text}</p></article>`).join("");
 }
-$("#reviewForm").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const f = new FormData(e.target);
-  location.href = mail("My Nova review", `Rating: ${f.get("stars")}/5\nName: ${f.get("name")}\n\n${f.get("text")}\n\nYou may publish my first name and words.`);
-});
+
+// Review slider: arrows move one card and wrap around at the ends. Swiping works too.
+const track = $("#quotes"), arrows = $("#arrows");
+const fits = () => (arrows.hidden = track.scrollWidth <= track.clientWidth + 1);
+function slide(dir) {
+  const max = track.scrollWidth - track.clientWidth;
+  const step = track.firstElementChild.offsetWidth + parseFloat(getComputedStyle(track).columnGap);
+  let left = track.scrollLeft + dir * step;
+  if (dir > 0 && track.scrollLeft >= max - 2) left = 0;
+  if (dir < 0 && track.scrollLeft <= 2) left = max;
+  track.scrollTo({ left, behavior: calm ? "auto" : "smooth" });
+}
+arrows.addEventListener("click", (e) => e.target.dataset.dir && slide(Number(e.target.dataset.dir)));
+// The bar shows how much of the row is in view, and where
+const thumb = $("#thumb");
+function bar() {
+  fits();
+  thumb.style.width = (track.clientWidth / track.scrollWidth) * 100 + "%";
+  thumb.style.left = (track.scrollLeft / track.scrollWidth) * 100 + "%";
+}
+track.addEventListener("scroll", bar, { passive: true });
+new ResizeObserver(bar).observe(track);
+bar();
 
 // Fade in on scroll, and count up numbers
 function countUp(el) {
@@ -255,8 +283,12 @@ stage.addEventListener("pointermove", (e) => {
   turn();
 });
 for (const type of ["pointerup", "pointercancel"]) stage.addEventListener(type, () => (dragX = null));
+let onScreen = true;
+new IntersectionObserver(([e]) => (onScreen = e.isIntersecting)).observe(stage);
 if (!calm) (function sway(t) {
-  if (!touched) { angle = -8 + Math.sin(t / 1800) * 28; turn(); requestAnimationFrame(sway); }
+  if (touched) return;
+  if (onScreen) { angle = -8 + Math.sin(t / 1800) * 28; turn(); }
+  requestAnimationFrame(sway);
 })(0);
 
 // Overnight simulator

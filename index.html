@@ -21,9 +21,9 @@
   <meta property="og:image:alt" content="NEXLO Nova Acne Patch pack">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://www.nexlolifestyle.com/#org", "name": "NEXLO", "url": "https://www.nexlolifestyle.com/", "logo": "https://www.nexlolifestyle.com/assets/icon.png", "email": "support@nexlolifestyle.com"}, {"@type": "WebSite", "@id": "https://www.nexlolifestyle.com/#site", "name": "NEXLO", "url": "https://www.nexlolifestyle.com/", "publisher": {"@id": "https://www.nexlolifestyle.com/#org"}}, {"@type": "FAQPage", "@id": "https://www.nexlolifestyle.com/#faqs", "mainEntity": [{"@type": "Question", "name": "How long should I wear a patch?", "acceptedAnswer": {"@type": "Answer", "text": "6–8 hours, or overnight."}}, {"@type": "Question", "name": "What size are the patches?", "acceptedAnswer": {"@type": "Answer", "text": "12 mm. Each pack has 30."}}, {"@type": "Question", "name": "Is it suitable for my skin?", "acceptedAnswer": {"@type": "Answer", "text": "It suits most skin types. Stop using it if irritation occurs."}}, {"@type": "Question", "name": "Can I use it on broken or infected skin?", "acceptedAnswer": {"@type": "Answer", "text": "Do not apply on infected wounds."}}, {"@type": "Question", "name": "Where is it made?", "acceptedAnswer": {"@type": "Answer", "text": "Made in Korea."}}]}]}</script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@500;700&family=Outfit:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="preload" href="assets/fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/pack-front.webp" as="image" type="image/webp">
   <link rel="stylesheet" href="styles.css">
   <script>document.documentElement.classList.add("js")</script>
 </head>
@@ -43,7 +43,7 @@
       <a href="#inside">The patch</a>
       <a href="#compare">Compare</a>
       <a href="#how">How to use</a>
-      <a href="#reviews">Reviews</a>
+      <a href="#reviews" class="reviewsLink">First night</a>
       <a href="#faq">FAQ</a>
       <a class="menu-shop" href="#shop">Shop NEXLO</a>
     </nav>
@@ -72,8 +72,8 @@
         <div class="orbit o1" aria-hidden="true"><i></i><i></i></div>
         <div class="orbit o2" aria-hidden="true"><i></i></div>
         <div class="box">
-          <div class="face front"><img src="assets/pack-front.jpg" alt="Front of the NEXLO Nova Acne Patch pack"></div>
-          <div class="face back"><img src="assets/pack-back.jpg" alt="Back of the pack with directions and ingredients"></div>
+          <div class="face front"><img src="assets/pack-front.webp" width="640" height="960" fetchpriority="high" alt="Front of the NEXLO Nova Acne Patch pack"></div>
+          <div class="face back"><img src="assets/pack-back.webp" width="640" height="960" fetchpriority="low" decoding="async" alt="Back of the pack with directions and ingredients"></div>
           <div class="face side right"><b>NEXLO</b> NOVA ACNE PATCH <small>OVERNIGHT CARE</small></div>
           <div class="face side left">HYDROCOLLOID PIMPLE PATCHES</div>
           <div class="face cap top"></div>
@@ -238,28 +238,16 @@
 
     <section id="reviews" class="reviews">
       <div class="sunrise" aria-hidden="true"></div>
-      <p class="eyebrow reveal">Reviews</p>
-      <h2 class="reveal">What people <span class="grad">wake up saying.</span></h2>
-      <div class="quotes" id="quotes"></div>
-      <button class="btn ghost preview" id="preview" type="button" hidden>Preview the layout with samples</button>
-      <form class="write reveal" id="reviewForm">
-        <div>
-          <h3 id="formTitle">Be the first to tell us</h3>
-          <p>Tried Nova? Tell us what you woke up to, good or bad.</p>
+      <p class="eyebrow reveal" id="reviewsEyebrow">Your first night</p>
+      <h2 class="reveal" id="reviewsTitle">What you&rsquo;ll <span class="grad">wake up to.</span></h2>
+      <div class="slider reveal">
+        <div class="quotes" id="quotes" tabindex="0" role="region" aria-labelledby="reviewsTitle"></div>
+        <div class="arrows" id="arrows">
+          <span class="track" aria-hidden="true"><i id="thumb"></i></span>
+          <button type="button" data-dir="-1" aria-label="Previous">&larr;</button>
+          <button type="button" data-dir="1" aria-label="Next">&rarr;</button>
         </div>
-        <fieldset class="rate">
-          <legend>Your rating</legend>
-          <input type="radio" name="stars" id="s5" value="5" required><label for="s5" title="5 stars">&#9733;</label>
-          <input type="radio" name="stars" id="s4" value="4"><label for="s4" title="4 stars">&#9733;</label>
-          <input type="radio" name="stars" id="s3" value="3"><label for="s3" title="3 stars">&#9733;</label>
-          <input type="radio" name="stars" id="s2" value="2"><label for="s2" title="2 stars">&#9733;</label>
-          <input type="radio" name="stars" id="s1" value="1"><label for="s1" title="1 star">&#9733;</label>
-        </fieldset>
-        <label class="field">First name<input name="name" autocomplete="given-name" maxlength="40" required></label>
-        <label class="field wide">Your words<textarea name="text" rows="3" maxlength="600" required></textarea></label>
-        <label class="consent wide"><input type="checkbox" required> NEXLO may publish my first name and words.</label>
-        <button class="btn wide" type="submit">Send by email</button>
-      </form>
+      </div>
     </section>
 
     <section id="try" class="try">
@@ -330,7 +318,7 @@
         <a href="#shop">Shop NEXLO</a>
         <a href="#inside">The patch</a>
         <a href="#compare">Nova vs. ordinary</a>
-        <a href="#reviews">Reviews</a>
+        <a href="#reviews" class="reviewsLink">First night</a>
       </nav>
       <nav aria-label="Help">
         <h4>Help</h4>
@@ -346,7 +334,7 @@
     </div>
     <p class="big reveal" aria-hidden="true"><span>N</span><span>E</span><span>X</span><span>L</span><span>O</span></p>
     <div class="legal">
-      <small>&copy; <span id="year">2026</span> NEXLO. Cosmetic patch information; not medical advice.</small>
+      <small>&copy; <span id="year">2026</span> <a href="https://www.nexlolifestyle.com/">NEXLOLIFESTYLE.COM</a></small>
       <a href="#top">Back to top &uarr;</a>
     </div>
   </footer>
@@ -356,9 +344,9 @@
     <video controls playsinline loop></video>
   </dialog>
 
-  <script src="products.js"></script>
-  <script src="results.js"></script>
-  <script src="reviews.js"></script>
-  <script src="script.js"></script>
+  <script src="products.js" defer></script>
+  <script src="results.js" defer></script>
+  <script src="reviews.js" defer></script>
+  <script src="script.js" defer></script>
 </body>
 </html>

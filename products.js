@@ -7,7 +7,7 @@ window.PRODUCTS = [
     tag: "Available now",
     text: "Hydrocolloid blemish patches for overnight care.",
     specs: ["30 patches", "12 mm", "Made in Korea"],
-    image: "assets/pack-front.jpg",
+    image: "assets/pack-front.webp",
     price: "",   // for example "$9.99"
     buyUrl: ""
   },
