@@ -372,7 +372,7 @@ footer { position: relative; padding: 40px 6% 28px; overflow: hidden; background
 .cols h4 { font: 700 11px var(--mono); text-transform: uppercase; letter-spacing: .16em; color: var(--teal); margin-bottom: 6px; }
 .cols nav a { color: var(--soft); overflow-wrap: anywhere; transition: color .2s, translate .3s var(--ease); }
 .cols nav a:hover { color: #fff; translate: 5px 0; }
-footer .big { font-family: var(--display); font-size: clamp(90px, 27vw, 420px); line-height: 1.16; display: flex; justify-content: center; }
+footer .big { font-family: var(--display); font-size: clamp(56px, 13vw, 190px); line-height: 1.16; display: flex; justify-content: center; }
 footer .big span { background: linear-gradient(var(--lav), var(--teal)); -webkit-background-clip: text; background-clip: text; color: transparent; transition: transform .8s var(--ease); }
 footer .big span:hover { transform: translateY(-4%); }
 .js footer .big:not(.in) span { transform: translateY(60%); }
